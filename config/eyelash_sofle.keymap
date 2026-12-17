@@ -1,3 +1,6 @@
+#define ZMK_POINTING_DEFAULT_MOVE_VAL 1200  // 600
+#define ZMK_POINTING_DEFAULT_SCRL_VAL 25   // 10
+
 #include <input/processors.dtsi>
 #include <zephyr/dt-bindings/input/input-event-codes.h>
 #include <behaviors.dtsi>
@@ -6,66 +9,514 @@
 #include <dt-bindings/zmk/outputs.h>
 #include <dt-bindings/zmk/pointing.h>
 #include <dt-bindings/zmk/rgb.h>
-#include <behaviors/runtime-sensor-rotate.dtsi>
-
-/ {
-    zip_scroll_scaler: zip_scroll_scaler {
-        compatible = "zmk,input-processor-scaler";
-        #input-processor-cells = <2>;
-        type = <INPUT_EV_REL>;
-        codes = <INPUT_REL_WHEEL INPUT_REL_HWHEEL>;
-        track-remainders;
-    };
-};
 
 &mmv_input_listener { input-processors = <&zip_xy_scaler 2 1>; };
 
 &msc_input_listener { input-processors = <&zip_scroll_scaler 2 1>; };
 
 &msc {
-    acceleration-exponent = <0>;      // 0
-    time-to-max-speed-ms = <0>;       // 300
+    acceleration-exponent = <1>;      // 0
+    time-to-max-speed-ms = <100>;       // 300
     delay-ms = <0>;                   // 0
 };
 
 &mmv {
-    time-to-max-speed-ms = <400>;
+    time-to-max-speed-ms = <500>;
     acceleration-exponent = <1>;
+    trigger-period-ms = <16>;
 };
 
 &soft_off { hold-time-ms = <2000>; };
 
 / {
-    behaviors {
-        rsr_vol: rsr_vol {
-            compatible = "zmk,behavior-runtime-sensor-rotate";
-            #sensor-binding-cells = <0>;
-            tap-ms = <5>;
-            cw-binding = <&kp C_VOL_UP>;
-            ccw-binding = <&kp C_VOL_DN>;
-        };
+    scroll_encoder: scroll_encoder {
+        compatible = "zmk,behavior-sensor-rotate";
+        #sensor-binding-cells = <0>;
+        bindings = <&msc SCRL_DOWN>, <&msc SCRL_UP>;
 
-        rsr_trans: rsr_trans {
-            compatible = "zmk,behavior-runtime-sensor-rotate";
-            #sensor-binding-cells = <0>;
-            tap-ms = <0>;
-        };
+        tap-ms = <100>;
     };
 
-    macros {
-        shift_MB3: shift_MB3 {
-            compatible = "zmk,behavior-macro";
+    behaviors {
+        az_1: az_1 {
+            compatible = "zmk,behavior-mod-morph";
             #binding-cells = <0>;
-            bindings =
-                <&macro_press>,
-                <&kp LEFT_SHIFT>,
-                <&macro_press>,
-                <&mkp MB3>,
-                <&macro_pause_for_release>,
-                <&macro_release>,
-                <&mkp MB3 &kp LEFT_SHIFT>;
-
-            label = "SHIFT_MB3";
+            bindings = <&kp LS(N1)>, <&kp RA(E)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_2: az_2 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N2)>, <&az_m1>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_3: az_3 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N3)>, <&az_m2>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_4: az_4 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N4)>, <&kp RBKT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_5: az_5 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N5)>, <&kp LS(APOS)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_6: az_6 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N6)>, <&az_m3>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_7: az_7 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N7)>, <&kp N1>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_8: az_8 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N8)>, <&kp NUHS>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_9: az_9 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N9)>, <&kp RA(N3)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_10: az_10 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(N0)>, <&kp RA(N0)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_11: az_11 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&sl 4>, <&kp FSLH>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_12: az_12 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N6>, <&kp LS(M)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_13: az_13 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(COMMA)>, <&kp DOT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_14: az_14 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp M>, <&kp COMMA>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_15: az_15 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&none>, <&az_m4>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_16: az_16 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&none>, <&kp GRAVE>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_17: az_17 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&none>, <&az_m5>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_18: az_18 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m3>, <&kp LBKT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_19: az_19 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp NUBS>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_20: az_20 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(NUBS)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_21: az_21 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RBKT>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_22: az_22 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(APOS)>, <&az_m6>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_23: az_23 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N0)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_24: az_24 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N1>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_25: az_25 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp NUHS>, <&az_m7>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_26: az_26 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N4>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_27: az_27 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m8>, <&kp RA(N7)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_28: az_28 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N4)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_29: az_29 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N5>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_30: az_30 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp MINUS>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_31: az_31 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(EQUAL)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_32: az_32 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp EQUAL>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_33: az_33 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N8)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_34: az_34 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(EQUAL)>, <&az_m9>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_35: az_35 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N6>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_36: az_36 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(DOT)>, <&az_m10>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_37: az_37 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N3>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_38: az_38 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m11>, <&kp RA(N2)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_39: az_39 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N5)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_40: az_40 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(MINUS)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_41: az_41 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N8>, <&az_m12>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_42: az_42 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N3)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_43: az_43 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp RA(N6)>, <&az_m13>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_44: az_44 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp FSLH>, <&az_m14>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_45: az_45 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp COMMA>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_46: az_46 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp DOT>, <&kp DOT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_47: az_47 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(M)>, <&none>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_48: az_48 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m15>, <&az_m16>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_49: az_49 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m17>, <&az_m18>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_50: az_50 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m19>, <&az_m20>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_51: az_51 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m21>, <&kp RBKT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_52: az_52 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m6>, <&kp LS(APOS)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_53: az_53 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(FSLH)>, <&kp NUHS>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_54: az_54 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m22>, <&kp RA(N3)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_55: az_55 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(MINUS)>, <&kp RA(N0)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_56: az_56 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m23>, <&az_m24>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_57: az_57 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N9>, <&az_m25>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_58: az_58 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m26>, <&az_m27>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_59: az_59 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m28>, <&az_m29>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_60: az_60 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp LS(NUHS)>, <&kp LS(SEMI)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_61: az_61 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N8>, <&kp N8>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_62: az_62 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m30>, <&az_m31>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_63: az_63 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m32>, <&az_m33>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_64: az_64 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N0>, <&az_m34>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_65: az_65 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N2>, <&az_m35>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_66: az_66 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N7>, <&az_m36>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_67: az_67 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m37>, <&az_m38>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_68: az_68 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m39>, <&az_m40>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_69: az_69 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N5>, <&kp LS(L)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_70: az_70 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp MINUS>, <&kp LS(R)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_71: az_71 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m41>, <&az_m42>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_72: az_72 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m43>, <&az_m44>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_73: az_73 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp APOS>, <&az_m45>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_74: az_74 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m46>, <&az_m47>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_75: az_75 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m48>, <&kp LS(X)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_76: az_76 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&kp N6>, <&az_m49>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_77: az_77 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m12>, <&kp LS(V)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_78: az_78 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m50>, <&kp LS(B)>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_79: az_79 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m51>, <&kp DOT>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
+        };
+        az_80: az_80 {
+            compatible = "zmk,behavior-mod-morph";
+            #binding-cells = <0>;
+            bindings = <&az_m52>, <&az_m53>;
+            mods = <(MOD_LSFT|MOD_RSFT)>;
         };
     };
 
@@ -78,57 +529,460 @@
         };
     };
 
+    macros {
+        az_m1: az_m1 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N7 &kp KP_N1 &macro_release &kp LALT>;
+        };
+        az_m2: az_m2 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N8 &kp KP_N7 &macro_release &kp LALT>;
+        };
+        az_m3: az_m3 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp SPACE>;
+        };
+        az_m4: az_m4 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N8 &kp KP_N5 &macro_release &kp LALT>;
+        };
+        az_m5: az_m5 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N7 &kp KP_N9 &macro_release &kp LALT>;
+        };
+        az_m6: az_m6 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N3 &kp KP_N7 &macro_release &kp LALT>;
+        };
+        az_m7: az_m7 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N1 &kp KP_N5 &macro_release &kp LALT>;
+        };
+        az_m8: az_m8 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N7) &kp SPACE>;
+        };
+        az_m9: az_m9 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N7 &kp KP_N7 &macro_release &kp LALT>;
+        };
+        az_m10: az_m10 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N4 &kp KP_N7 &macro_release &kp LALT>;
+        };
+        az_m11: az_m11 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N2) &kp SPACE>;
+        };
+        az_m12: az_m12 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N0 &macro_release &kp LALT>;
+        };
+        az_m13: az_m13 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N6 &kp KP_N6 &macro_release &kp LALT>;
+        };
+        az_m14: az_m14 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N7 &kp KP_N2 &macro_release &kp LALT>;
+        };
+        az_m15: az_m15 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N3 &kp KP_N2 &macro_release &kp LALT>;
+        };
+        az_m16: az_m16 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N3 &kp KP_N0 &macro_release &kp LALT>;
+        };
+        az_m17: az_m17 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N7 &macro_release &kp LALT>;
+        };
+        az_m18: az_m18 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N5 &macro_release &kp LALT>;
+        };
+        az_m19: az_m19 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N8 &macro_release &kp LALT>;
+        };
+        az_m20: az_m20 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N6 &macro_release &kp LALT>;
+        };
+        az_m21: az_m21 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N6 &kp KP_N2 &macro_release &kp LALT>;
+        };
+        az_m22: az_m22 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N8 &kp KP_N2 &macro_release &kp LALT>;
+        };
+        az_m23: az_m23 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp Q>;
+        };
+        az_m24: az_m24 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp LS(Q)>;
+        };
+        az_m25: az_m25 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N9 &macro_release &kp LALT>;
+        };
+        az_m26: az_m26 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N6 &macro_release &kp LALT>;
+        };
+        az_m27: az_m27 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N0 &macro_release &kp LALT>;
+        };
+        az_m28: az_m28 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp O>;
+        };
+        az_m29: az_m29 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp LS(O)>;
+        };
+        az_m30: az_m30 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LS(LBKT) &kp SPACE>;
+        };
+        az_m31: az_m31 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N6 &kp KP_N1 &macro_release &kp LALT>;
+        };
+        az_m32: az_m32 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp U>;
+        };
+        az_m33: az_m33 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp LS(U)>;
+        };
+        az_m34: az_m34 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N7) &kp LS(Q)>;
+        };
+        az_m35: az_m35 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N0 &kp KP_N1 &macro_release &kp LALT>;
+        };
+        az_m36: az_m36 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N7) &kp LS(E)>;
+        };
+        az_m37: az_m37 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp E>;
+        };
+        az_m38: az_m38 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp LS(E)>;
+        };
+        az_m39: az_m39 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N2) &kp N>;
+        };
+        az_m40: az_m40 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N2) &kp LS(N)>;
+        };
+        az_m41: az_m41 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp I>;
+        };
+        az_m42: az_m42 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LBKT &kp LS(I)>;
+        };
+        az_m43: az_m43 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LS(LBKT) &kp I>;
+        };
+        az_m44: az_m44 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp LS(LBKT) &kp LS(I)>;
+        };
+        az_m45: az_m45 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_tap &kp RA(N7) &kp LS(U)>;
+        };
+        az_m46: az_m46 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N3 &kp KP_N0 &macro_release &kp LALT>;
+        };
+        az_m47: az_m47 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N8 &macro_release &kp LALT>;
+        };
+        az_m48: az_m48 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N2 &kp KP_N2 &kp KP_N3 &macro_release &kp LALT>;
+        };
+        az_m49: az_m49 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N9 &kp KP_N1 &macro_release &kp LALT>;
+        };
+        az_m50: az_m50 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N5 &kp KP_N1 &macro_release &kp LALT>;
+        };
+        az_m51: az_m51 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N3 &kp KP_N3 &macro_release &kp LALT>;
+        };
+        az_m52: az_m52 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N8 &kp KP_N3 &macro_release &kp LALT>;
+        };
+        az_m53: az_m53 {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            wait-ms = <10>;
+            tap-ms = <10>;
+            bindings = <&macro_press &kp LALT &macro_tap &kp KP_N0 &kp KP_N1 &kp KP_N4 &kp KP_N9 &macro_release &kp LALT>;
+        };
+        SHIFT_MCLK: SHIFT_MCLK {
+            compatible = "zmk,behavior-macro";
+            #binding-cells = <0>;
+            bindings =
+                <&macro_press>,
+                <&kp LEFT_SHIFT>,
+                <&macro_press>,
+                <&mkp MB3>,
+                <&macro_pause_for_release>,
+                <&macro_release>,
+                <&kp LEFT_SHIFT &mkp MB3>;
+
+            label = "SHIFT_MCLK";
+        };
+    };
+
     keymap {
         compatible = "zmk,keymap";
 
         layer0 {
             bindings = <
-&kp ESC     &kp N1     &kp N2        &kp N3        &kp N4  &kp N5       &kp UP_ARROW     &kp N6     &kp N7     &kp N8     &kp N9           &kp N0      &kp BACKSPACE
-&kp TAB     &kp Q      &kp W         &kp E         &kp R   &kp T        &kp DOWN_ARROW   &kp Y      &kp U      &kp I      &kp O            &kp P       &kp BSLH
-&kp CAPS    &kp A      &kp S         &kp D         &kp F   &kp G        &kp LEFT_ARROW   &kp H      &kp J      &kp K      &kp L            &kp SEMI    &kp APOS
-&kp LSHFT   &kp Z      &kp X         &kp C         &kp V   &kp B        &kp RIGHT_ARROW  &kp N      &kp M      &kp COMMA  &kp DOT          &kp FSLH    &kp ENTER
-&kp C_MUTE  &kp LCTRL  &kp LEFT_GUI  &kp LEFT_ALT  &mo 1   &kp SPACE    &kp ENTER        &kp SPACE  &kp ENTER  &mo 2      &kp RIGHT_SHIFT  &kp DELETE
+&kp ESC   &az_1        &az_2        &az_3  &az_4     &az_5     &trans &az_6     &az_7     &az_8 &az_9        &az_10        &kp DELETE
+&kp TAB   &kp A        &kp C        &kp O  &kp P     &kp Z     &trans &kp J     &kp SEMI  &kp D &az_11       &kp Y         &kp BACKSPACE
+&kp CAPS  &kp Q        &kp S        &kp E  &kp N     &kp F     &trans &kp L     &kp R     &kp T &kp I        &kp U         &kp ENTER
+&kp LSHFT &kp W        &kp X        &az_12 &kp V     &kp B     &trans &az_13    &kp H     &kp G &az_14       &kp K         &kp RSHFT
+&trans    &kp LEFT_GUI &kp LEFT_ALT &mo 1  &kp SPACE &kp LCTRL &mo 2  &kp RCTRL &kp SPACE &mo 3 &kp LEFT_ALT &kp RIGHT_GUI
             >;
-            sensor-bindings = <&rsr_vol &rsr_trans>;
 
+            sensor-bindings = <&inc_dec_kp C_VOLUME_UP C_VOL_DN>;
             display-name = "LAYER0";
         };
 
         layer_1 {
             bindings = <
-&kp GRAVE   &kp F1           &kp F2          &kp F3           &kp F4           &kp F5             &mmv MOVE_UP     &kp F6           &kp F7           &kp F8      &kp F9     &kp F10           &trans
-&trans      &kp GRAVE        &mkp LCLK       &mkp MCLK        &mkp RCLK        &mkp MB4           &mmv MOVE_DOWN   &kp PG_UP        &kp END          &kp UP      &kp HOME   &kp MINUS         &kp EQUAL
-&trans      &kp TILDE        &trans          &trans           &trans           &mkp MB5           &mmv MOVE_LEFT   &kp PG_DN        &kp LEFT         &kp DOWN    &kp RIGHT  &kp LEFT_BRACKET  &kp RIGHT_BRACKET
-&trans      &rgb_ug RGB_OFF  &rgb_ug RGB_ON  &rgb_ug RGB_EFF  &rgb_ug RGB_EFR  &rgb_ug RGB_SPI    &mmv MOVE_RIGHT  &rgb_ug RGB_BRI  &rgb_ug RGB_BRD  &kp INSERT  &kp F11    &kp F12           &trans
-&kp C_MUTE  &trans           &trans          &trans           &trans           &trans &mkp LCLK        &trans           &trans           &trans      &trans     &trans
+&trans &trans    &trans         &trans         &trans          &trans    &trans &trans &trans     &trans     &trans     &trans        &trans
+&trans &kp ESC   &kp HOME       &kp UP_ARROW   &kp END         &kp PG_UP &trans &trans &kp LS(N7) &kp LS(N8) &kp LS(N9) &kp LS(DOT)   &trans
+&trans &kp LC(Q) &kp LEFT_ARROW &kp DOWN_ARROW &kp RIGHT_ARROW &kp PG_DN &trans &kp N6 &kp LS(N4) &kp LS(N5) &kp LS(N6) &kp LS(N0)    &trans
+&trans &kp LC(W) &kp LC(X)      &kp LC(C)      &kp LC(V)       &kp LC(Y) &trans &kp M  &kp LS(N1) &kp LS(N2) &kp LS(N3) &kp LS(COMMA) &trans
+&trans &trans    &trans         &trans         &trans          &trans    &trans &trans &trans     &trans     &trans     &trans
             >;
 
             display-name = "layer1";
-            sensor-bindings = <&rsr_vol &rsr_trans>;
-
+            sensor-bindings = <&scroll_encoder>;
         };
 
         layer_2 {
             bindings = <
-&kp TILDE  &bt BT_SEL 0  &bt BT_SEL 1    &bt BT_SEL 2  &bt BT_SEL 3  &bt BT_SEL 4    &mmv MOVE_UP     &kp F6  &kp F7  &kp F8      &kp F9     &kp F10      &trans
-&trans     &bt BT_CLR    &bt BT_CLR_ALL  &trans        &trans        &trans          &mmv MOVE_DOWN   &trans  &trans  &kp F11     &kp F12    &kp UNDER    &kp PLUS
-&trans &out OUT_USB  &out OUT_BLE    &trans        &trans        &trans          &mmv MOVE_LEFT   &trans  &trans  &trans      &trans     &kp LBRC     &kp RBRC
-&trans     &sys_reset    &trans          &bootloader   &trans        &trans          &mmv MOVE_RIGHT  &trans  &trans  &sys_reset  &soft_off  &bootloader  &trans
-&trans     &trans        &trans          &trans        &trans        &trans          &mkp LCLK        &trans  &trans  &trans      &trans     &trans
+&trans &bt BT_SEL 0    &bt BT_SEL 1    &bt BT_SEL 2    &bt BT_SEL 3 &bt BT_SEL 4 &mmv MOVE_UP    &trans &trans &trans &trans &trans    &trans
+&trans &bt BT_CLR      &bt BT_CLR_ALL  &trans          &trans       &trans       &mmv MOVE_DOWN  &trans &trans &trans &trans &kp UNDER &kp PLUS
+&trans &out OUT_USB    &out OUT_BLE    &trans          &trans       &trans       &mmv MOVE_LEFT  &trans &trans &trans &trans &kp LBRC  &kp RBRC
+&trans &rgb_ug RGB_TOG &rgb_ug RGB_EFF &rgb_ug RGB_SPI &trans       &trans       &mmv MOVE_RIGHT &trans &trans &trans &trans &trans    &trans
+&trans &trans          &trans          &trans          &trans       &trans       &mkp LCLK       &trans &trans &trans &trans &trans
             >;
-             display-name = "layer2";
-            sensor-bindings = <&rsr_vol &rsr_trans>;
+
+            display-name = "layer2";
+            sensor-bindings = <&scroll_encoder>;
         };
 
         layer_3 {
             bindings = <
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans  &trans
-&trans  &trans  &trans  &trans  &trans  &trans    &trans  &trans  &trans  &trans  &trans  &trans
+&trans &az_15 &az_16 &az_17 &none  &none  &trans &none  &none  &none  &none  &none  &trans
+&trans &az_18 &az_19 &az_20 &az_21 &az_22 &trans &az_23 &az_24 &az_25 &az_26 &az_27 &trans
+&trans &az_28 &az_29 &az_30 &az_31 &az_32 &trans &az_33 &az_34 &az_35 &az_36 &az_37 &trans
+&trans &az_38 &az_39 &az_40 &az_41 &az_42 &trans &az_43 &az_44 &az_45 &az_46 &az_47 &trans
+&trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans &trans
             >;
-   display-name = "layer3";
+
+            display-name = "layer3";
+            sensor-bindings = <&scroll_encoder>;
+        };
+
+        layer_4 {
+            bindings = <
+&trans &az_48 &az_49 &az_50 &az_51  &az_52 &trans &az_6  &az_7   &az_53 &az_54 &az_55 &trans
+&trans &az_56 &az_57 &az_58 &az_59  &kp Z  &trans &kp J  &az_60  &az_61 &az_62 &az_63 &trans
+&trans &az_64 &az_65 &az_66 &az_67  &az_68 &trans &az_69 &az_70  &az_71 &az_72 &az_73 &trans
+&trans &az_74 &az_75 &az_76 &az_77  &az_78 &trans &az_79 &kp H   &kp G  &az_80 &kp K  &trans
+&trans &trans &trans &trans &az_m20 &trans &trans &trans &az_m20 &trans &trans &trans
+            >;
+
+            display-name = "layer4";
+            sensor-bindings = <&scroll_encoder>;
         };
     };
 };
